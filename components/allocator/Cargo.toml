@@ -28,6 +28,12 @@ workspace = true
 [target.'cfg(not(any(windows, target_env = "ohos")))'.dependencies]
 libc = { workspace = true }
 
+# wasm32-wasip2/3: jemalloc has no wasm support — its build script hard-errors
+# with "jemalloc does not support target: wasm32-wasip2" — so the guest uses
+# Rust's System allocator over wasi-libc.
+[target.'cfg(target_family = "wasm")'.dependencies]
+libc = { workspace = true }
+
 [target.'cfg(not(any(windows, target_env = "ohos", sanitizer = "address", sanitizer = "memory", sanitizer = "thread")))'.dependencies]
 tikv-jemalloc-sys = { workspace = true, optional = true, features = ["stats"] }
 tikv-jemallocator = { workspace = true, optional = true }
