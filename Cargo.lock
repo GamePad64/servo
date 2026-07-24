@@ -4534,8 +4534,6 @@ checksum = "6e44b0a4eaa4c82f441d50a963f2d5f05a787240aeee097597033e72accfd22f"
 [[package]]
 name = "imsz"
 version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "396dda16a82727ec2d14aabc1167832bb823d849c54a246ca0cff6cfb7bc697c"
 
 [[package]]
 name = "indexmap"
@@ -10624,9 +10622,13 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "surfman"
+<<<<<<< HEAD
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7fe194717def845ecb64e7aeda3e2108c4b3b1584a01aa6e545e702cedca2a00"
+=======
+version = "0.13.0"
+>>>>>>> 999a1132f0f (fix: gate host-only subsystems off wasm targets)
 dependencies = [
  "bitflags 2.13.2",
  "cfg_aliases",
@@ -12790,9 +12792,13 @@ dependencies = [
 
 [[package]]
 name = "wr_glyph_rasterizer"
+<<<<<<< HEAD
 version = "0.70.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab2dca02e2202d7472f6aa3ea67ef55bacd1aabdb71e2b0cd642b053a99545a9"
+=======
+version = "0.70.0"
+>>>>>>> 999a1132f0f (fix: gate host-only subsystems off wasm targets)
 dependencies = [
  "core-foundation 0.9.4",
  "core-graphics",
