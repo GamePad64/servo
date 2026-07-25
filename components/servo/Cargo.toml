@@ -261,3 +261,4 @@ harness = false
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 gaol = { workspace = true }
 mozangle = { workspace = true }
+webgl = { workspace = true, default-features = false }
