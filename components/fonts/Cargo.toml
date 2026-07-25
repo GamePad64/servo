@@ -104,3 +104,7 @@ servo-fonts = { path = ".", features = ["harfrust"] }
 
 [lints]
 workspace = true
+
+# wasip2 port: the system font service runs as a LocalSet task, not an OS thread.
+[target.'cfg(target_family = "wasm")'.dependencies]
+tokio = { workspace = true, features = ["rt"] }
