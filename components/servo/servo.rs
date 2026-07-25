@@ -23,6 +23,7 @@ use fonts::{SystemFontService, SystemFontServiceProxy};
     not(target_arch = "riscv32"),
     not(target_arch = "riscv64"),
     not(target_env = "ohos"),
+    not(target_family = "wasm"),
 ))]
 use gaol::sandbox::{ChildSandbox, ChildSandboxMethods};
 #[cfg(feature = "multiprocess")]
@@ -78,6 +79,7 @@ use servo_constellation::UnprivilegedContent;
     not(target_arch = "riscv32"),
     not(target_arch = "riscv64"),
     not(target_env = "ohos"),
+    not(target_family = "wasm"),
 ))]
 use servo_constellation::content_process_sandbox_profile;
 use servo_constellation::{
@@ -1375,6 +1377,8 @@ fn create_constellation(
         webxr_registry: None,
         #[cfg(feature = "webgl")]
         webgl_threads: Some(paint.webgl_threads()),
+        #[cfg(target_family = "wasm")]
+        webgl_threads: None,
         webrender_external_image_id_manager: paint.webrender_external_image_id_manager(),
         #[cfg(feature = "webgpu")]
         wgpu_image_map: paint.webgpu_image_map(),
@@ -1512,6 +1516,7 @@ pub fn run_content_process(token: String) {
     not(target_arch = "riscv32"),
     not(target_arch = "riscv64"),
     not(target_env = "ohos"),
+    not(target_family = "wasm"),
 ))]
 fn create_sandbox() {
     ChildSandbox::new(content_process_sandbox_profile())
@@ -1528,9 +1533,12 @@ fn create_sandbox() {
     target_arch = "riscv32",
     target_arch = "riscv64",
     target_env = "ohos",
+    // wasip2 port: a component is one process and cannot spawn or confine
+    // another; this only fires if sandboxing is explicitly requested.
+    target_family = "wasm",
 ))]
 fn create_sandbox() {
-    panic!("Sandboxing is not supported on Windows, iOS, ARM, RISC-V targets and android.");
+    panic!("Sandboxing is not supported on Windows, iOS, ARM, RISC-V, android or wasm.");
 }
 
 struct DefaultEventLoopWaker;
