@@ -9563,6 +9563,7 @@ dependencies = [
  "tempfile",
  "tendril",
  "time",
+ "tokio",
  "tracing",
  "unicode-bidi",
  "unicode-script",
