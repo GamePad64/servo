@@ -76,3 +76,7 @@ gaol = { workspace = true }
 
 [dev-dependencies]
 fonts = { workspace = true, features = ["harfrust"] }
+
+# wasip2 port: the constellation runs as a LocalSet task, not an OS thread.
+[target.'cfg(target_family = "wasm")'.dependencies]
+tokio = { workspace = true, features = ["rt"] }
