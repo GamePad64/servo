@@ -80,7 +80,6 @@ euclid = { workspace = true }
 flate2 = { workspace = true }
 fonts = { workspace = true }
 fonts_traits = { workspace = true }
-glow = { workspace = true }
 hashlink = { workspace = true }
 headers = { workspace = true }
 html5ever = { workspace = true }
@@ -169,9 +168,15 @@ xpath = { workspace = true }
 [target.'cfg(not(target_os = "ios"))'.dependencies]
 
 # wasip2 port: ANGLE validates WebGL shaders; WebGL is disabled in the headless wasm build.
+# glow selects its web backend on wasm32, which pulls web-sys/wasm-bindgen and emits
+# imports a component cannot resolve.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+glow = { workspace = true }
 mozangle = { workspace = true, optional = true }
 
 # wasip2 port: the script thread runs as a LocalSet task, not an OS thread.
 [target.'cfg(target_family = "wasm")'.dependencies]
 tokio = { workspace = true, features = ["rt"] }
+
+# wasip2 port: glow selects its web backend on wasm32, which pulls
+# web-sys/wasm-bindgen and emits imports a component cannot resolve.

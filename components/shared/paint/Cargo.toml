@@ -24,7 +24,6 @@ dpi = { workspace = true }
 embedder_traits = { workspace = true }
 euclid = { workspace = true }
 gleam = { workspace = true }
-glow = { workspace = true }
 image = { workspace = true }
 log = { workspace = true }
 malloc_size_of = { workspace = true }
@@ -49,3 +48,8 @@ webrender_api = { workspace = true }
 
 [lints]
 workspace = true
+
+# wasip2 port: glow selects its web backend on wasm32, which pulls
+# web-sys/wasm-bindgen and emits imports a component cannot resolve.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+glow = { workspace = true }
