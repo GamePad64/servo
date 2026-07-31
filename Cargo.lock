@@ -11845,6 +11845,7 @@ version = "0.4.0"
 dependencies = [
  "log",
  "servo",
+ "servo-default-resources",
  "tokio",
 ]
 
