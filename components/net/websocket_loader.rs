@@ -335,13 +335,69 @@ pub(crate) async fn start_websocket(
         .port_or_known_default()
         .ok_or_else(|| Error::Url(UrlError::UnableToConnect("Unknown port".into())))?;
 
+    // wasip2: connecting by *name* resolves through tokio's blocking pool, and a
+    // pool thread cannot be created here. wasi-libc's `getaddrinfo` reaches
+    // `wasi:sockets/ip-name-lookup` without one, so resolve inline and connect
+    // to an address instead.
+    #[cfg(target_family = "wasm")]
+    let try_socket = {
+        use std::net::ToSocketAddrs;
+
+        let host = domain.to_string();
+        match (host.as_str(), port).to_socket_addrs() {
+            Ok(addresses) => {
+                let mut last = std::io::Error::new(
+                    std::io::ErrorKind::NotFound,
+                    format!("{host} resolved to no addresses"),
+                );
+                let mut socket = Err(());
+                for address in addresses {
+                    match TcpStream::connect(address).await {
+                        Ok(stream) => {
+                            socket = Ok(stream);
+                            break;
+                        },
+                        Err(error) => last = error,
+                    }
+                }
+                socket.map_err(|()| last)
+            },
+            Err(error) => Err(error),
+        }
+    };
+    #[cfg(not(target_family = "wasm"))]
+    let try_socket = TcpStream::connect((&*domain.to_string(), port)).await;
+    let socket = try_socket.map_err(Error::Io)?;
+    let connector = TlsConnector::from(Arc::new(tls_config));
+
     // Race the entire connection attempt (including DNS, TCP and TLS) against
     // cancellation, so a stalled handshake cannot retain the DOM callback.
     let connection = async {
-        let try_socket = TcpStream::connect((&*domain.to_string(), port)).await;
-        let socket = try_socket.map_err(Error::Io)?;
-        let connector = TlsConnector::from(Arc::new(tls_config));
+        // TODO(pylbrecht): move request conversion to a separate function
+        let mut original_url = client.original_url();
+        if original_url.scheme() == "ws" && url.scheme() == "https" {
+            original_url.as_mut_url().set_scheme("wss").unwrap();
+        }
+        let mut builder =
+            ClientRequestBuilder::new(original_url.as_str().parse().expect("unable to parse URI"));
+        for (key, value) in client.headers.iter() {
+            builder = builder.with_header(
+                key.as_str(),
+                value
+                    .to_str()
+                    .expect("unable to convert header value to string"),
+            );
+        }
 
+        client_async_tls_with_connector_and_config(builder, socket, Some(connector), None).await
+    };
+    let (stream, response) = select! {
+        biased;
+        // No messages can be sent while CONNECTING, so the first DOM action
+        // must be Abort or Close. Dropping `connection` releases the pending socket.
+        _ = dom_receiver.recv() => return Err(Error::ConnectionClosed),
+        result = connection => result?,
+    };
         // TODO(pylbrecht): move request conversion to a separate function
         let mut original_url = client.original_url();
         if original_url.scheme() == "ws" && url.scheme() == "https" {
