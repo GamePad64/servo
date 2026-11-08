@@ -208,11 +208,6 @@ impl CacheStorageThreadFactory for CacheStorageThreadHandle {
     fn new(_config_dir: Option<PathBuf>, _temporary_storage: bool) -> CacheStorageThreadHandle {
         let (generic_sender, generic_receiver) = generic_channel::channel().unwrap();
         let sender_clone = generic_sender.clone();
-        // wasip2: storage backends are not exercised by a headless parse, and
-        // `thread::spawn` fails at run time there. The channel stays live; its
-        // messages are simply never served, which surfaces to callers as an
-        // unresponsive storage backend rather than an abort.
-        #[cfg(not(target_family = "wasm"))]
         thread::Builder::new()
             .name("CacheStorageThread".to_owned())
             .spawn(move || {
