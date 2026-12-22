@@ -507,6 +507,8 @@ freetype-sys = { git = "https://github.com/GamePad64/freetype-sys", branch = "wa
 # wrapper comes from the same repo: crates.io 0.21.0 pins
 # mozjs_sys = "=140.13.0-0" (patch.unused otherwise); the fork's 0.21.6
 # pins the 140.14.0-0 this branch carries.
+# wasip3 port: the router runs as a task where there are no OS threads.
+ipc-channel = { git = "https://github.com/GamePad64/ipc-channel", branch = "wasip2-0.23" }
 # wasip3 port: crates.io mozjs_sys has no wasm32-wasip3 prebuilt; this branch is
 # the 153.8.0-0 source as published, plus the wasi-sdk build fixes. mozjs itself
 # stays on crates.io 0.28 (same API as this sys line, no fork needed).
