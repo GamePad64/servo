@@ -92,7 +92,7 @@ async fn connect_over_wasi_sockets(
 
     let host = dest
         .host()
-        .ok_or_else(|| ConnectionError::HttpError("URL has no host".to_owned()))?;
+        .ok_or_else(|| ConnectionError::HttpError("URL has no host".to_owned().into()))?;
     // An IPv6 literal arrives bracketed; `to_socket_addrs` wants it bare.
     let host = host.trim_start_matches('[').trim_end_matches(']');
     let port = dest.port_u16().unwrap_or(match dest.scheme_str() {
@@ -102,12 +102,12 @@ async fn connect_over_wasi_sockets(
 
     let addresses = (host, port)
         .to_socket_addrs()
-        .map_err(|error| ConnectionError::HttpError(format!("could not resolve {host}: {error}")))?
+        .map_err(|error| ConnectionError::HttpError(format!("could not resolve {host}: {error}").into()))?
         .collect::<Vec<_>>();
     if addresses.is_empty() {
-        return Err(ConnectionError::HttpError(format!(
-            "{host} resolved to no addresses"
-        )));
+        return Err(ConnectionError::HttpError(
+            format!("{host} resolved to no addresses").into(),
+        ));
     }
 
     // Try each address in turn rather than racing them: happy eyeballs would
@@ -121,10 +121,13 @@ async fn connect_over_wasi_sockets(
             Err(_) => last_error = Some(format!("{address}: timed out")),
         }
     }
-    Err(ConnectionError::HttpError(format!(
-        "could not connect to {host}:{port} ({})",
-        last_error.unwrap_or_else(|| "no addresses tried".to_owned())
-    )))
+    Err(ConnectionError::HttpError(
+        format!(
+            "could not connect to {host}:{port} ({})",
+            last_error.unwrap_or_else(|| "no addresses tried".to_owned())
+        )
+        .into(),
+    ))
 }
 
 impl Service<Destination> for ServoHttpConnector {

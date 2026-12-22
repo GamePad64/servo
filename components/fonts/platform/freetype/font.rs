@@ -94,8 +94,6 @@ impl PlatformFontMethods for PlatformFont {
     fn new_from_local_font_identifier(
         font_identifier: LocalFontIdentifier,
         requested_size: Option<Au>,
-        variations: &[FontVariation],
-        synthetic_bold: bool,
     ) -> Result<PlatformFont, &'static str> {
         // wasip2: a "local" face is either compiled into the component or read
         // from a preopened directory, and `font_data_and_index` resolves both.
@@ -105,13 +103,12 @@ impl PlatformFontMethods for PlatformFont {
             let data_and_index = font_identifier
                 .font_data_and_index()
                 .ok_or("could not read font face")?;
-            return Self::new_from_data(
+            let font = Self::new_from_data(
                 FontIdentifier::Local(font_identifier),
                 &data_and_index.data,
                 requested_size,
-                variations,
-                synthetic_bold,
-            );
+            )?;
+            return Ok(font);
         }
 
         #[cfg(not(target_family = "wasm"))]
@@ -127,7 +124,7 @@ impl PlatformFontMethods for PlatformFont {
                 font_identifier.face_index_for_freetype(),
             )?;
 
-            let normalized_variations = face.set_variations_for_font(variations, &library)?;
+            let normalized_variations = face.set_variations_for_font(&[], &library)?;
 
             let (requested_face_size, actual_face_size) = match requested_size {
                 Some(requested_size) => (requested_size, face.set_size(requested_size)?),
@@ -145,7 +142,7 @@ impl PlatformFontMethods for PlatformFont {
                 font_identifier.index(),
             );
 
-            let synthetic_bold = table_provider_data.should_apply_synthetic_bold(synthetic_bold);
+            let synthetic_bold = table_provider_data.should_apply_synthetic_bold(false);
 
             Ok(PlatformFont {
                 face: ReentrantMutex::new(face),

@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 use servo_base::generic_channel::GenericSender;
 use servo_base::id::PainterId;
 use std::collections::HashMap;
-use std::sync::RwLock;
+use parking_lot::RwLock;
+
+use log::debug;
 
 use malloc_size_of::MallocSizeOf;
 use style::values::computed::font::SingleFontFamily;
@@ -109,7 +111,7 @@ impl SystemFontServiceProxy {
     }
 
     pub fn exit(&self) {
-        let (response_chan, response_port) = generic_channel::channel().unwrap();
+        let (response_chan, response_port) = servo_base::generic_channel::channel().unwrap();
         self.dispatch(SystemFontServiceMessage::Exit(response_chan))
             .expect("Couldn't send SystemFontService exit message");
         response_port
@@ -130,7 +132,7 @@ impl SystemFontServiceProxy {
         painter_id: PainterId,
     ) -> FontInstanceKey {
         let (response_chan, response_port) =
-            generic_channel::channel().expect("failed to create IPC channel");
+            servo_base::generic_channel::channel().expect("failed to create IPC channel");
         self.dispatch(SystemFontServiceMessage::GetFontInstance(
             painter_id,
             identifier,
@@ -173,7 +175,7 @@ impl SystemFontServiceProxy {
         );
 
         let (response_chan, response_port) =
-            generic_channel::channel().expect("failed to create IPC channel");
+            servo_base::generic_channel::channel().expect("failed to create IPC channel");
         self.dispatch(SystemFontServiceMessage::GetFontTemplates(
             descriptor_to_match.cloned(),
             family_descriptor.clone(),
@@ -198,7 +200,7 @@ impl SystemFontServiceProxy {
 
     pub fn generate_font_key(&self, painter_id: PainterId) -> FontKey {
         let (result_sender, result_receiver) =
-            generic_channel::channel().expect("failed to create IPC channel");
+            servo_base::generic_channel::channel().expect("failed to create IPC channel");
         self.dispatch(SystemFontServiceMessage::GetFontKey(
             painter_id,
             result_sender,
@@ -211,7 +213,7 @@ impl SystemFontServiceProxy {
 
     pub fn generate_font_instance_key(&self, painter_id: PainterId) -> FontInstanceKey {
         let (result_sender, result_receiver) =
-            generic_channel::channel().expect("failed to create IPC channel");
+            servo_base::generic_channel::channel().expect("failed to create IPC channel");
         self.dispatch(SystemFontServiceMessage::GetFontInstanceKey(
             painter_id,
             result_sender,

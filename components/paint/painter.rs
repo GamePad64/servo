@@ -232,6 +232,15 @@ impl Painter {
         let _ = worker_threads;
 
         let painter_id = PainterId::next();
+        // wasip2 port: the hooks elevate OS render threads; a wasm guest has none.
+        #[cfg(not(target_family = "wasm"))]
+        let render_backend_hooks = Some(Box::new(BoostWebRenderThread));
+        #[cfg(target_family = "wasm")]
+        let render_backend_hooks = None;
+        #[cfg(not(target_family = "wasm"))]
+        let scene_builder_hooks = Some(Box::new(BoostWebRenderThread));
+        #[cfg(target_family = "wasm")]
+        let scene_builder_hooks = None;
         let (mut webrender_renderer, webrender_api_sender) = webrender::create_webrender_instance(
             webrender_gl.clone(),
             Box::new(RenderNotifier::new(painter_id, paint.paint_proxy.clone())),
@@ -259,8 +268,8 @@ impl Painter {
                 // This ensures that we can use the `PainterId` as the `IdNamespace`, which allows mapping
                 // from `FontKey`, `FontInstanceKey`, and `ImageKey` back to `PainterId`.
                 namespace_alloc_by_client: true,
-                render_backend_hooks: Some(Box::new(BoostWebRenderThread)),
-                scene_builder_hooks: Some(Box::new(BoostWebRenderThread)),
+                render_backend_hooks,
+                scene_builder_hooks,
                 shared_font_namespace: Some(painter_id.into()),
                 ..Default::default()
             },

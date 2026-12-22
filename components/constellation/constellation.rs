@@ -600,7 +600,7 @@ pub struct InitialConstellationState {
     pub webrender_external_image_id_manager: WebRenderExternalImageIdManager,
 
     /// Entry point to create and get channels to a WebGLThread.
-    #[cfg(feature = "webgl")]
+    #[cfg(all(feature = "webgl", not(target_family = "wasm")))]
     pub webgl_threads: Option<servo_canvas_traits::webgl::WebGLThreads>,
 
     /// The XR device registry
@@ -751,7 +751,7 @@ where
                         warn!("Randomly closing pipelines using seed {random_pipeline_closure_seed:?}.");
                         (rng, probability)
                     }),
-                    #[cfg(feature = "webgl")]
+                    #[cfg(all(feature = "webgl", not(target_family = "wasm")))]
                     webgl_threads: state.webgl_threads,
                     webxr_registry: state.webxr_registry,
                     canvas: OnceCell::new(),

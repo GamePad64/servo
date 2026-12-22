@@ -259,9 +259,13 @@ pub fn spawn_multiprocess(
 /// another — there is no `wasi:process` interface. Multiprocess mode is
 /// therefore unavailable, and Servo must run single-process.
 #[cfg(target_family = "wasm")]
-pub fn spawn_multiprocess(_content: UnprivilegedContent) -> Result<Process, IpcError> {
+pub fn spawn_multiprocess(
+    _content: UnprivilegedContent,
+) -> Result<crate::process_manager::Process, ipc_channel::IpcError> {
+    // wasip2 port: a wasm component is a single process and has no way to create
+    // another — there is no `wasi:process` interface. Servo must run single-process.
     log::error!("Multiprocess is not supported on wasm: a component cannot spawn a process.");
-    Err(IpcError::Disconnected)
+    Err(ipc_channel::IpcError::Disconnected)
 }
 
 #[cfg(target_os = "ios")]

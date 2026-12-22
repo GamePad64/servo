@@ -1381,10 +1381,8 @@ fn create_constellation(
         webxr_registry: Some(paint.webxr_main_thread_registry()),
         #[cfg(not(feature = "webxr"))]
         webxr_registry: None,
-        #[cfg(feature = "webgl")]
+        #[cfg(all(feature = "webgl", not(target_family = "wasm")))]
         webgl_threads: Some(paint.webgl_threads()),
-        #[cfg(target_family = "wasm")]
-        webgl_threads: None,
         webrender_external_image_id_manager: paint.webrender_external_image_id_manager(),
         #[cfg(feature = "webgpu")]
         wgpu_image_map: paint.webgpu_image_map(),

@@ -986,10 +986,7 @@ impl FetchThread {
                 break;
             }
         }
-            }
-        }
     }
-
 
     /// Act on one message. [`ControlFlow::Break`] ends the loop.
     fn handle_message(&mut self, message: ToFetchThreadMessage) -> ControlFlow<()> {
@@ -1048,12 +1045,18 @@ impl FetchThread {
                 if fetch_finished {
                     let _ = active_fetch.remove();
                 }
-
-                if fetch_finished {
-                    self.active_fetches.remove(&request_id);
-                }
             },
-            ToFetchThreadMessage::Cancel(request_ids, core_resource_thread) => {
+            ToFetchThreadMessage::Cancel {
+                request_ids,
+                forget,
+                core_resource_thread,
+            } => {
+                if forget {
+                    for request_id in &request_ids {
+                        self.active_fetches.remove(request_id);
+                    }
+                }
+
                 // Errors are ignored here, because Servo sends many cancellation requests when shutting down.
                 // At this point the networking task might be shut down completely, so just ignore errors
                 // during this time.

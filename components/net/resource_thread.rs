@@ -351,10 +351,10 @@ impl ResourceChannelManager {
         );
         match received {
             GenericSelectionResult::ChannelClosed(_) => return ControlFlow::Continue(()),
-                    GenericSelectionResult::Error(error) => {
-                        log::error!("Found selection error: {error}")
-                    },
-                    GenericSelectionResult::AllChannelsClosed(_) => break 'outer,
+            GenericSelectionResult::Error(error) => {
+                log::error!("Found selection error: {error}")
+            },
+            GenericSelectionResult::AllChannelsClosed(_) => return ControlFlow::Break(()),
                     GenericSelectionResult::MessageReceived(id, msg) => {
                         if id == revoker_id {
                             let CoreResourceMsg::RevokeTokenForFile(revocation_request) = msg

@@ -289,8 +289,13 @@ vello_cpu = { version = "0.2.0", features = ["multithreading"] }
 walkdir = "2.5"
 warp = "0.4.2"
 web_atoms = "0.3.0"
-webdriver = "0.54.0"
+# wasip3 port: 0.54.0 does not compile on wasm (its shutdown-signal types are
+# gated to unix/windows but referenced unconditionally). 0.53.0 predates that
+# change; the server feature stays off — a headless wasm build has no webdriver
+# HTTP listener.
+webdriver = { version = "=0.53.0", default-features = false }
 webpki-roots = "1.0"
+swgl = "0.70"
 webrender = { version = "0.70.1", features = ["serde"] }
 webrender_api = "0.70"
 wgpu-core = "30"
@@ -484,15 +489,15 @@ codegen-units = 1
 # threads or a GPU; the changes live in forks rather than in this tree, so the
 # diff here stays about Servo. Keep this list in sync with the ACT component's
 # Cargo.toml, which repeats it — `[patch]` applies from the workspace being built.
-webrender = { git = "https://github.com/GamePad64/webrender", branch = "wasip2" }
-webrender_api = { git = "https://github.com/GamePad64/webrender", branch = "wasip2" }
-wr_glyph_rasterizer = { git = "https://github.com/GamePad64/webrender", branch = "wasip2" }
+webrender = { git = "https://github.com/GamePad64/webrender", branch = "wasip2-0.70.1" }
+webrender_api = { git = "https://github.com/GamePad64/webrender", branch = "wasip2-0.70.1" }
+wr_glyph_rasterizer = { git = "https://github.com/GamePad64/webrender", branch = "wasip2-0.70.1" }
 # Same repo, and they have to come from it too: the crates inside webrender
 # depend on these by path, so leaving them on crates.io puts two versions of each
 # in the graph and the trait impls stop matching.
-wr_malloc_size_of = { git = "https://github.com/GamePad64/webrender", branch = "wasip2" }
-webrender_build = { git = "https://github.com/GamePad64/webrender", branch = "wasip2" }
-surfman = { git = "https://github.com/GamePad64/surfman", branch = "wasip2" }
+wr_malloc_size_of = { git = "https://github.com/GamePad64/webrender", branch = "wasip2-0.70.1" }
+webrender_build = { git = "https://github.com/GamePad64/webrender", branch = "wasip2-0.70.1" }
+surfman = { git = "https://github.com/GamePad64/surfman", branch = "wasip2-0.14.0" }
 imsz = { git = "https://github.com/GamePad64/imsz", branch = "wasip2" }
 freetype-sys = { git = "https://github.com/GamePad64/freetype-sys", branch = "wasip3" }
 
@@ -502,8 +507,10 @@ freetype-sys = { git = "https://github.com/GamePad64/freetype-sys", branch = "wa
 # wrapper comes from the same repo: crates.io 0.21.0 pins
 # mozjs_sys = "=140.13.0-0" (patch.unused otherwise); the fork's 0.21.6
 # pins the 140.14.0-0 this branch carries.
-mozjs = { git = "https://github.com/GamePad64/mozjs", branch = "wasip3" }
-mozjs_sys = { git = "https://github.com/GamePad64/mozjs", branch = "wasip3" }
+# wasip3 port: crates.io mozjs_sys has no wasm32-wasip3 prebuilt; this branch is
+# the 153.8.0-0 source as published, plus the wasi-sdk build fixes. mozjs itself
+# stays on crates.io 0.28 (same API as this sys line, no fork needed).
+mozjs_sys = { git = "https://github.com/GamePad64/mozjs", branch = "wasip3-153.8" }
 # The SpiderMonkey-generated headers recurse bindgen's layout pass past its
 # recursion cap; this branch makes the pass fallible and depth-capped.
 bindgen = { git = "https://github.com/GamePad64/rust-bindgen", branch = "wasip3-layout-fix" }

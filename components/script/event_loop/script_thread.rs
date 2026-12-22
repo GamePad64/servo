@@ -1050,7 +1050,7 @@ impl ScriptThread {
     /// messages on its port.
     pub(crate) fn start(&self, cx: &mut js::context::JSContext) {
         debug!("Starting script thread.");
-        while self.handle_msgs(cx).is_continue() {
+        while self.handle_msgs(cx) {
             // Go on...
             debug!("Running script thread.");
         }
@@ -1452,7 +1452,7 @@ impl ScriptThread {
             };
 
             if result.is_break() {
-                return result;
+                return false;
             }
         }
         debug!("Done processing messages");
@@ -1476,7 +1476,7 @@ impl ScriptThread {
             built_any_display_lists,
         );
 
-        ControlFlow::Continue(())
+        true
     }
 
     fn handle_message(&self, cx: &mut JSContext, message: MixedMessage) -> ControlFlow<()> {

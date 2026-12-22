@@ -398,31 +398,6 @@ pub(crate) async fn start_websocket(
         _ = dom_receiver.recv() => return Err(Error::ConnectionClosed),
         result = connection => result?,
     };
-        // TODO(pylbrecht): move request conversion to a separate function
-        let mut original_url = client.original_url();
-        if original_url.scheme() == "ws" && url.scheme() == "https" {
-            original_url.as_mut_url().set_scheme("wss").unwrap();
-        }
-        let mut builder =
-            ClientRequestBuilder::new(original_url.as_str().parse().expect("unable to parse URI"));
-        for (key, value) in client.headers.iter() {
-            builder = builder.with_header(
-                key.as_str(),
-                value
-                    .to_str()
-                    .expect("unable to convert header value to string"),
-            );
-        }
-
-        client_async_tls_with_connector_and_config(builder, socket, Some(connector), None).await
-    };
-    let (stream, response) = select! {
-        biased;
-        // No messages can be sent while CONNECTING, so the first DOM action
-        // must be Abort or Close. Dropping `connection` releases the pending socket.
-        _ = dom_receiver.recv() => return Err(Error::ConnectionClosed),
-        result = connection => result?,
-    };
 
     let protocol_in_use = process_ws_response(&http_state, &response, &url, protocols)?;
 

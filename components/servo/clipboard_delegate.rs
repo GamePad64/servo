@@ -111,7 +111,7 @@ mod fallback_clipboard {
 
 #[cfg(all(
     feature = "clipboard",
-    not(any(target_os = "android", target_env = "ohos"))
+    not(any(target_os = "android", target_env = "ohos", target_family = "wasm"))
 ))]
 mod clipboard {
     use std::sync::OnceLock;
@@ -197,7 +197,7 @@ mod clipboard {
 
 #[cfg(any(
     not(feature = "clipboard"),
-    all(feature = "clipboard", target_os = "android")
+    all(feature = "clipboard", any(target_os = "android", target_family = "wasm")),
 ))]
 mod clipboard {
     use super::StringRequest;
