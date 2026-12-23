@@ -89,7 +89,7 @@ env_logger = "0.11"
 euclid = "0.22"
 fft-convolver = "0.4"
 flate2 = "1.1"
-font-types = "0.12"
+font-types = "0.12.7"
 fontconfig_sys = { package = "yeslogic-fontconfig-sys", version = "6" }
 fontsan = { version = "0.7", default-features = false, features = ["libz-sys", "wuff"] }
 freetype-sys = "0.23"
