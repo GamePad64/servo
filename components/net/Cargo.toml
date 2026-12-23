@@ -86,12 +86,7 @@ sha2 = { workspace = true }
 smallvec = { workspace = true }
 tempfile = { workspace = true }
 time = { workspace = true }
-[target.'cfg(not(target_family = "wasm"))'.dependencies]
 tokio = { workspace = true, features = ["fs", "macros", "rt-multi-thread", "sync"] }
-
-# wasip2 port: wasm tokio supports only sync/macros/io-util/rt/time.
-[target.'cfg(target_family = "wasm")'.dependencies]
-tokio = { workspace = true, features = ["macros", "sync"] }
 tokio-rustls = { workspace = true }
 tokio-stream = { workspace = true }
 tokio-util = { workspace = true, features = ["codec", "io"] }
@@ -123,6 +118,11 @@ workspace = true
 name = "main"
 path = "tests/main.rs"
 
-# wasip2 port: the resource manager runs as a LocalSet task, not an OS thread.
+# wasip2 port: the resource manager runs as a LocalSet task, not an OS thread,
+# and wasm tokio supports only sync/macros/io-util/rt/time. This table
+# overrides the plain [dependencies] one above.
 [target.'cfg(target_family = "wasm")'.dependencies]
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["macros", "sync", "rt"] }
+tokio-rustls = { workspace = true }
+tokio-stream = { workspace = true }
+tokio-util = { workspace = true, features = ["codec", "io"] }
