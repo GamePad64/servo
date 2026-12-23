@@ -86,7 +86,11 @@ sha2 = { workspace = true }
 smallvec = { workspace = true }
 tempfile = { workspace = true }
 time = { workspace = true }
-tokio = { workspace = true, features = ["fs", "macros", "rt-multi-thread", "sync"] }
+# Features beyond the wasm-supported set (fs, rt-multi-thread) are added by
+# the target-gated tables below — cargo unifies a crate's features across
+# every table that is active for the current target, so the base list has to
+# stay inside the smallest supported set.
+tokio = { workspace = true, features = ["macros", "sync"] }
 tokio-rustls = { workspace = true }
 tokio-stream = { workspace = true }
 tokio-util = { workspace = true, features = ["codec", "io"] }
@@ -118,11 +122,9 @@ workspace = true
 name = "main"
 path = "tests/main.rs"
 
-# wasip2 port: the resource manager runs as a LocalSet task, not an OS thread,
-# and wasm tokio supports only sync/macros/io-util/rt/time. This table
-# overrides the plain [dependencies] one above.
+# wasip2 port: the resource manager runs as a LocalSet task, not an OS thread.
 [target.'cfg(target_family = "wasm")'.dependencies]
-tokio = { workspace = true, features = ["macros", "sync", "rt"] }
-tokio-rustls = { workspace = true }
-tokio-stream = { workspace = true }
-tokio-util = { workspace = true, features = ["codec", "io"] }
+tokio = { workspace = true, features = ["rt"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+tokio = { workspace = true, features = ["fs", "rt-multi-thread"] }
