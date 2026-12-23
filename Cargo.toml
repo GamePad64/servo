@@ -131,7 +131,9 @@ http-body-util = "0.1"
 httparse = "1.9"
 hyper = "1.10"
 hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "http2", "logging", "tls12", "webpki-tokio"] }
-hyper-util = { version = "0.1", features = ["client-legacy", "client-proxy", "http2", "tokio"] }
+# 0.1.22 gates HttpConnector off wasm; servo-net's connector wraps it
+# (with a wasi:sockets backend behind it) so the wasm gate breaks the build.
+hyper-util = { version = "=0.1.21", features = ["client-legacy", "client-proxy", "http2", "tokio"] }
 icu_casemap = "2.1.0"
 icu_locale_core = "2.1.0"
 icu_properties = "2.1.0"
